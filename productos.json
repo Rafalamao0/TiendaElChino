@@ -1,0 +1,674 @@
+[
+ {
+  "nombre": "ACEITE COCINERO",
+  "precio": 11.0
+ },
+ {
+  "nombre": "ACEITE PRIMOR",
+  "precio": 12.0
+ },
+ {
+  "nombre": "AGUA CIELO 1LT X6",
+  "precio": 15.0,
+  "precio_base": 12.71,
+  "precio_final": 15.0,
+  "unidad": "paquete",
+  "precio_igv_incluido": true
+ },
+ {
+  "nombre": "AGUA CIELO 2.5L X6",
+  "precio": 15.0,
+  "precio_base": 12.71,
+  "precio_final": 15.0,
+  "unidad": "paquete",
+  "precio_igv_incluido": true
+ },
+ {
+  "nombre": "AGUA CIELO 625ML",
+  "precio": 1.02,
+  "precio_base": 1.02,
+  "precio_final": 1.2,
+  "unidad": "unitario",
+  "precio_igv_incluido": false
+ },
+ {
+  "nombre": "AGUA CIELO 625ML X15",
+  "precio": 13.0,
+  "precio_base": 11.02,
+  "precio_final": 13.0,
+  "unidad": "paquete",
+  "precio_igv_incluido": true
+ },
+ {
+  "nombre": "AGUA CIELO 7LT",
+  "precio": 8.0
+ },
+ {
+  "nombre": "AGUA SAN LUIS 2.5L X6",
+  "precio": 20.0,
+  "precio_base": 16.95,
+  "precio_final": 20.0,
+  "unidad": "paquete",
+  "precio_igv_incluido": true
+ },
+ {
+  "nombre": "AGUA SAN LUIS 750ML",
+  "precio": 2.0,
+  "precio_base": 1.69,
+  "precio_final": 2.0,
+  "unidad": "unitario",
+  "precio_igv_incluido": true
+ },
+ {
+  "nombre": "AGUA SAN LUIS 750ML X15",
+  "precio": 18.5,
+  "precio_base": 15.68,
+  "precio_final": 18.5,
+  "unidad": "paquete",
+  "precio_igv_incluido": true
+ },
+ {
+  "nombre": "AGUA SAN MATEO 600ML",
+  "precio": 18.0,
+  "precio_base": 15.25,
+  "precio_final": 18.0,
+  "unidad": "paquete",
+  "precio_igv_incluido": true
+ },
+ {
+  "nombre": "AGUA SAN MATEO 7LT",
+  "precio": 10.0
+ },
+ {
+  "nombre": "ALCOHOL",
+  "precio": 8.5
+ },
+ {
+  "nombre": "ALCOHOL DE 1LT",
+  "precio": 9.0
+ },
+ {
+  "nombre": "AMBIENTADOR LIMPIA TODO DE 3785 ML",
+  "precio": 25.0
+ },
+ {
+  "nombre": "AMBIENTADOR SAPOLIO ANTITABACO DE 360 ML",
+  "precio": 9.0
+ },
+ {
+  "nombre": "AMBIENTADOR SAPOLIO LAVANDA DE 360 ML",
+  "precio": 9.0
+ },
+ {
+  "nombre": "ARROZ COSTEÑO",
+  "precio": 4.5
+ },
+ {
+  "nombre": "ARROZ COSTEÑO 5KG",
+  "precio": 23.0
+ },
+ {
+  "nombre": "ARROZ FARAON",
+  "precio": 4.5
+ },
+ {
+  "nombre": "ARROZ PAQASMAYO",
+  "precio": 4.2
+ },
+ {
+  "nombre": "ARROZ VALLE DEL NORTE",
+  "precio": 23.0
+ },
+ {
+  "nombre": "AVENA QUAKER 100GR",
+  "precio": 1.5
+ },
+ {
+  "nombre": "AVENA QUAKER 250GR",
+  "precio": 2.5
+ },
+ {
+  "nombre": "AVENA QUAKER 900GR",
+  "precio": 11.0
+ },
+ {
+  "nombre": "AZUCAR DULFINA",
+  "precio": 4.5
+ },
+ {
+  "nombre": "AZUCAR DULFINA 5KG",
+  "precio": 23.0
+ },
+ {
+  "nombre": "AZUCAR PARAMONGA",
+  "precio": 4.2
+ },
+ {
+  "nombre": "CAFE ALTOMAYO GOURMET 100GR",
+  "precio": 18.0
+ },
+ {
+  "nombre": "CAFE ALTOMAYO GOURMET 150GR",
+  "precio": 23.0
+ },
+ {
+  "nombre": "CAFE ALTOMAYO GOURMET 45GR",
+  "precio": 8.0
+ },
+ {
+  "nombre": "CAFETAL 200GR",
+  "precio": 8.0
+ },
+ {
+  "nombre": "CAFETAL 473GR",
+  "precio": 19.0
+ },
+ {
+  "nombre": "CAJA AGUA CIELO 20L",
+  "precio": 23.0
+ },
+ {
+  "nombre": "CARAMELOS SURTIDO",
+  "precio": 8.5
+ },
+ {
+  "nombre": "CERVEZA CORONA 355ML",
+  "precio": 22.0
+ },
+ {
+  "nombre": "CERVEZA CORONA LATA",
+  "precio": 33.0
+ },
+ {
+  "nombre": "CERVEZA CRISTAL 1L",
+  "precio": 84.0
+ },
+ {
+  "nombre": "CERVEZA CRISTAL 650ML",
+  "precio": 63.0
+ },
+ {
+  "nombre": "CERVEZA HEINEKEN",
+  "precio": 22.0
+ },
+ {
+  "nombre": "CERVEZA PILSEN 1LT",
+  "precio": 89.0
+ },
+ {
+  "nombre": "CERVEZA PILSEN 630ML",
+  "precio": 75.0
+ },
+ {
+  "nombre": "CERVEZA PILSEN LATA 355ML X12",
+  "precio": 45.0
+ },
+ {
+  "nombre": "CERVEZA PILSEN LATA 355ML X6",
+  "precio": 26.0
+ },
+ {
+  "nombre": "CERVEZA PILSEN LATA 473ML X6",
+  "precio": 29.0
+ },
+ {
+  "nombre": "CERVEZA STELLA ARTOIS 330ML",
+  "precio": 28.0
+ },
+ {
+  "nombre": "CHOCOLATE ARCOR",
+  "precio": 30.0
+ },
+ {
+  "nombre": "CHOCOLATE PRINCESA",
+  "precio": 28.0
+ },
+ {
+  "nombre": "CIGARRO LUCKY STRIKE X10",
+  "precio": 11.0
+ },
+ {
+  "nombre": "CIGARRO LUCKY STRIKE X20",
+  "precio": 18.0
+ },
+ {
+  "nombre": "CIGARRO MARLBORO X10",
+  "precio": 10.5
+ },
+ {
+  "nombre": "CIGARRO MARLBORO X20",
+  "precio": 18.5
+ },
+ {
+  "nombre": "CIGARRO PALL MALL X10",
+  "precio": 7.0
+ },
+ {
+  "nombre": "CIGARRO PALL MALL X20",
+  "precio": 13.0
+ },
+ {
+  "nombre": "CIGARRO WINSTON X10",
+  "precio": 9.5
+ },
+ {
+  "nombre": "CIGARRO WINSTON X20",
+  "precio": 16.0
+ },
+ {
+  "nombre": "COCOA 160G",
+  "precio": 6.5
+ },
+ {
+  "nombre": "COMIDA PARA GATO FRISKIES 7.5KG",
+  "precio": 86.0
+ },
+ {
+  "nombre": "DETERGENTE",
+  "precio": 6.5
+ },
+ {
+  "nombre": "DETERGENTE ACE DE 750 GR",
+  "precio": 8.0
+ },
+ {
+  "nombre": "DETERGENTE LIQUIDO DERSA",
+  "precio": 10.0
+ },
+ {
+  "nombre": "DETERGENTE MARSELLA",
+  "precio": 7.0
+ },
+ {
+  "nombre": "DETERGENTE MARSELLA 4K",
+  "precio": 45.0
+ },
+ {
+  "nombre": "FIDEOS DON VICTORIO",
+  "precio": 3.0
+ },
+ {
+  "nombre": "GALLETA CASINO",
+  "precio": 5.0
+ },
+ {
+  "nombre": "GALLETA CASINO SURTIDO",
+  "precio": 4.8
+ },
+ {
+  "nombre": "GALLETA GLASITA SURTIDO",
+  "precio": 5.2
+ },
+ {
+  "nombre": "GALLETA MOROCHAS X12",
+  "precio": 11.0
+ },
+ {
+  "nombre": "GALLETA PICARAS X8",
+  "precio": 7.0
+ },
+ {
+  "nombre": "GALLETA SODA FIELD",
+  "precio": 3.8
+ },
+ {
+  "nombre": "GALLETA TENTACION",
+  "precio": 7.0
+ },
+ {
+  "nombre": "GALLETA VAINILLA",
+  "precio": 5.2
+ },
+ {
+  "nombre": "GALON DE JABON LIQUIDO DE 4LT",
+  "precio": 20.0
+ },
+ {
+  "nombre": "GASEOSA COCA COLA 1.5LT",
+  "precio": 42.0
+ },
+ {
+  "nombre": "GASEOSA COCA COLA 2.5L",
+  "precio": 50.0
+ },
+ {
+  "nombre": "GASEOSA COCA,INKA PEQUE",
+  "precio": 9.0
+ },
+ {
+  "nombre": "GASEOSA COCACOLA 1LT",
+  "precio": 30.0
+ },
+ {
+  "nombre": "GASEOSA COCACOLA 3L",
+  "precio": 45.0
+ },
+ {
+  "nombre": "GASEOSA COCACOLA 600ML",
+  "precio": 29.0
+ },
+ {
+  "nombre": "GASEOSA COCACOLA SIN AZUCAR 600ML",
+  "precio": 29.0
+ },
+ {
+  "nombre": "GASEOSA CONCORDIA",
+  "precio": 29.0
+ },
+ {
+  "nombre": "GASEOSA CONCORDIA PERSONAL",
+  "precio": 14.0
+ },
+ {
+  "nombre": "GASEOSA EVEREST 1.5L",
+  "precio": 35.0
+ },
+ {
+  "nombre": "GASEOSA FANTA 600ML",
+  "precio": 29.0
+ },
+ {
+  "nombre": "GASEOSA FANTA, SPRITE",
+  "precio": 50.0
+ },
+ {
+  "nombre": "GASEOSA GUARANA 1L",
+  "precio": 3.0
+ },
+ {
+  "nombre": "GASEOSA GUARANA 2L",
+  "precio": 29.0
+ },
+ {
+  "nombre": "GASEOSA INCA COLA 600ML",
+  "precio": 29.0
+ },
+ {
+  "nombre": "GASEOSA INCA KOLA 1.5LT",
+  "precio": 42.0
+ },
+ {
+  "nombre": "GASEOSA INCA KOLA 2.5L",
+  "precio": 50.0
+ },
+ {
+  "nombre": "GASEOSA INCA KOLA 3L",
+  "precio": 45.0
+ },
+ {
+  "nombre": "GASEOSA INCA KOLA1LT",
+  "precio": 30.0
+ },
+ {
+  "nombre": "GASEOSA INCAKOLA 3LT",
+  "precio": 45.0
+ },
+ {
+  "nombre": "GASEOSA INCAKOLA SIN AZUCAR 600ML",
+  "precio": 29.0
+ },
+ {
+  "nombre": "GASEOSA PEPSI 1.5L",
+  "precio": 21.0
+ },
+ {
+  "nombre": "GASEOSA PEPSI 750ML",
+  "precio": 29.0
+ },
+ {
+  "nombre": "GASEOSA PEPSI PEQUE 355ML",
+  "precio": 14.0
+ },
+ {
+  "nombre": "GASEOSA SPRITE 600ML",
+  "precio": 29.0
+ },
+ {
+  "nombre": "HARINA DON ANGELO",
+  "precio": 3.5
+ },
+ {
+  "nombre": "JUGO CIFRUT NARANJA",
+  "precio": 6.0
+ },
+ {
+  "nombre": "JUGO TAMPICO NARANJA",
+  "precio": 6.0
+ },
+ {
+  "nombre": "LAVAVAJILLA CLORANTINA 1.1K",
+  "precio": 6.0
+ },
+ {
+  "nombre": "LAVAVAJILLA LAVAX TUTI FRUTI 900G",
+  "precio": 6.2
+ },
+ {
+  "nombre": "LAVAVAJILLA LAVAX TUTI LIMON 900G",
+  "precio": 6.2
+ },
+ {
+  "nombre": "LAVAVAJILLA LAVAX UVA 900G",
+  "precio": 6.2
+ },
+ {
+  "nombre": "LAVAVAJILLA SAPOLIO LIMON 800G",
+  "precio": 5.6
+ },
+ {
+  "nombre": "LECHE GLORIA AVENA",
+  "precio": 6.5
+ },
+ {
+  "nombre": "LECHE GLORIA CAJA AZUL",
+  "precio": 5.0
+ },
+ {
+  "nombre": "LECHE GLORIA CAJA NIÑO",
+  "precio": 5.5
+ },
+ {
+  "nombre": "LECHE GLORIA CAJA ROJA",
+  "precio": 5.5
+ },
+ {
+  "nombre": "LECHE GLORIA CAJA SIN LAC",
+  "precio": 5.5
+ },
+ {
+  "nombre": "LECHE GLORIA NIÑO",
+  "precio": 4.2
+ },
+ {
+  "nombre": "LECHE GLORIA ROJA",
+  "precio": 4.0
+ },
+ {
+  "nombre": "LECHE GLORIA SIN LAC",
+  "precio": 4.2
+ },
+ {
+  "nombre": "LECHE GLORIA UNI",
+  "precio": 3.8
+ },
+ {
+  "nombre": "LECHE IDEAL AMANECER",
+  "precio": 3.2
+ },
+ {
+  "nombre": "LEJIA SAPOLIO DE 2LT",
+  "precio": 11.5
+ },
+ {
+  "nombre": "LIMPIA TODO LAVANDA DE 900 ML",
+  "precio": 8.33
+ },
+ {
+  "nombre": "LIMPIADOR LEJIA CLORO",
+  "precio": 2.0
+ },
+ {
+  "nombre": "MANTEQUILLA GLORIA 50GR",
+  "precio": 4.5
+ },
+ {
+  "nombre": "MANTEQUILLA LAIVE",
+  "precio": 6.5
+ },
+ {
+  "nombre": "P.H. PARACAS NEGRO DE 4 X6PQ",
+  "precio": 40.8
+ },
+ {
+  "nombre": "PANETON DONOFRIO",
+  "precio": 27.0
+ },
+ {
+  "nombre": "PAPAS INKA CHIPS",
+  "precio": 2.0
+ },
+ {
+  "nombre": "PAPAS INKA CHIPS GRANDE",
+  "precio": 7.0
+ },
+ {
+  "nombre": "PAPAS ONDAS PICANTES",
+  "precio": 3.3
+ },
+ {
+  "nombre": "PAPAS PRINGLETS 124GR",
+  "precio": 10.0
+ },
+ {
+  "nombre": "PAPAS PRINGLETS 37GR",
+  "precio": 5.0
+ },
+ {
+  "nombre": "PAPEL SUAVE DE 24 UNI",
+  "precio": 26.0
+ },
+ {
+  "nombre": "PAPEL SUAVE NEGRO",
+  "precio": 39.0
+ },
+ {
+  "nombre": "PAPEL TOALLA SCHOTT",
+  "precio": 25.0
+ },
+ {
+  "nombre": "PAPEL TOALLA UNI",
+  "precio": 2.5
+ },
+ {
+  "nombre": "PIQUEOS SNAX 225G",
+  "precio": 7.8
+ },
+ {
+  "nombre": "PISCO CUATRO GALLOS",
+  "precio": 42.0
+ },
+ {
+  "nombre": "PISCO QUEBRANTA TACAMA, ITALIA, ACHOLADO",
+  "precio": 40.0
+ },
+ {
+  "nombre": "PISCO SANTIAGO - ACHOLADO, QUEBRANTA, ITALIA",
+  "precio": 29.0
+ },
+ {
+  "nombre": "PLANCHA LECHE GLORIA NIÑOS X24",
+  "precio": 97.0
+ },
+ {
+  "nombre": "PLANCHA LECHE GLORIA SIN LACTOSA X24",
+  "precio": 97.5
+ },
+ {
+  "nombre": "PLANCHA LECHE GLORIA X24",
+  "precio": 87.0
+ },
+ {
+  "nombre": "PLANCHA LECHE IDEAL AMANECER X24",
+  "precio": 74.0
+ },
+ {
+  "nombre": "PLANCHA LECHE IDEAL CREMOSITA X24",
+  "precio": 74.0
+ },
+ {
+  "nombre": "PLANCHA PAPEL SUAVE X24",
+  "precio": 21.0
+ },
+ {
+  "nombre": "REIDRATANTE SPORADE",
+  "precio": 23.0
+ },
+ {
+  "nombre": "SALSA DON VICTORIO",
+  "precio": 7.0
+ },
+ {
+  "nombre": "SALSA POMAROLA",
+  "precio": 1.5
+ },
+ {
+  "nombre": "SCOTCH BRITE PANO AMARILLO",
+  "precio": 25.0
+ },
+ {
+  "nombre": "SERVILLETA ELITE DOBLADA EN 4",
+  "precio": 6.0
+ },
+ {
+  "nombre": "SERVILLETA NOVA",
+  "precio": 2.0
+ },
+ {
+  "nombre": "SNAKS CHEETOS 200G",
+  "precio": 6.5
+ },
+ {
+  "nombre": "SNAKS CHIZITOS 190G",
+  "precio": 5.5
+ },
+ {
+  "nombre": "TOCINO LA SEGOVIANA",
+  "precio": 5.0
+ },
+ {
+  "nombre": "VINO QUEIROLO",
+  "precio": 15.0
+ },
+ {
+  "nombre": "VINO QUEIROLO 3LT",
+  "precio": 45.0
+ },
+ {
+  "nombre": "VODKA ABSOLUT",
+  "precio": 53.0
+ },
+ {
+  "nombre": "VODKA RUSSKAYA PINK 750M",
+  "precio": 25.0
+ },
+ {
+  "nombre": "VODKA SMIRNOFF",
+  "precio": 34.0
+ },
+ {
+  "nombre": "VODKA SMIRNOFF BOTELLA PEQUEÑA",
+  "precio": 9.0
+ },
+ {
+  "nombre": "VODKA SMIRNOFF GREEN APPLE",
+  "precio": 40.0
+ },
+ {
+  "nombre": "WAFER COSTA SURTIDO",
+  "precio": 2.5
+ },
+ {
+  "nombre": "YOGURT GLORIA 1LT",
+  "precio": 6.0
+ }
+]

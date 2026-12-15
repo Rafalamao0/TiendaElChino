@@ -1,0 +1,830 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1f5c46">
+  <title>Ventas y boletas | Tienda El Chino</title>
+  <style>
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { margin: 0; color: #1d2420; background: #f4f5f2; font: 15px system-ui, sans-serif; }
+    header {
+      min-height: 44px;
+      padding: 8px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      color: #fff;
+      background: #1f5c46;
+    }
+    header strong { font-size: 14px; }
+    #modo { padding: 3px 11px; border-radius: 14px; background: #f2b632; color: #222; font-weight: 750; }
+    main { padding: 15px; }
+    .paneles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; align-items: stretch; }
+    section {
+      min-width: 0;
+      min-height: 540px;
+      padding: 16px;
+      border: 1px solid #e1e5e1;
+      border-radius: 11px;
+      background: #fff;
+      box-shadow: 0 1px 3px #0002;
+      overflow: hidden;
+    }
+    h2 { margin: 0 0 10px; font-size: 17px; }
+    input, select, button { min-height: 40px; padding: 7px 9px; border: 1px solid #bbc3be; border-radius: 6px; font: inherit; }
+    input, select { min-width: 0; background: #fff; }
+    button { background: #fff; cursor: pointer; white-space: nowrap; }
+    button.primary { border-color: #1f5c46; background: #1f5c46; color: #fff; }
+    button:hover:not(:disabled) { filter: brightness(.96); }
+    button:disabled { cursor: not-allowed; opacity: .58; }
+    input:focus-visible, select:focus-visible, button:focus-visible { outline: 3px solid #e5b83f; outline-offset: 2px; }
+    .fila { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 7px 0; }
+    .fila > input, .fila > select { flex: 1 1 100px; }
+    .fila > .expandir { flex: 2 1 180px; }
+    label { display: flex; align-items: center; gap: 5px; }
+    .catalogo-scroll { max-height: 300px; margin-top: 18px; overflow: auto; overscroll-behavior: contain; }
+    .tabla-scroll { max-height: 305px; overflow: auto; overscroll-behavior: contain; }
+    table { width: 100%; margin: 8px 0; border-collapse: collapse; }
+    td, th { padding: 7px 6px; border-bottom: 1px solid #e3e7e4; text-align: left; vertical-align: middle; }
+    th { position: sticky; top: 0; z-index: 1; background: #fff; font-size: 13px; }
+    td input { width: 78px; min-height: 34px; padding: 5px; }
+    td select { min-height: 34px; padding: 4px; }
+    .producto-tabla td:nth-child(2), .producto-tabla td:nth-child(3), .producto-tabla td:nth-child(4) { text-align: right; }
+    .n { text-align: right; white-space: nowrap; }
+    .desglose { max-width: 280px; margin: 8px 0 12px auto; }
+    .desglose div { display: flex; justify-content: space-between; gap: 12px; padding: 3px 0; }
+    .desglose .gran-total { margin-top: 3px; padding-top: 7px; border-top: 1px solid #bbb; font-size: 20px; font-weight: 750; }
+    .total { margin: 10px 0 0; text-align: right; font-size: 23px; font-weight: 750; }
+    .aviso { margin: 8px 0; padding: 9px; border: 1px solid #d99a10; border-radius: 6px; background: #fdecc8; }
+    .nota-local { margin: 12px 0; color: #4e5752; line-height: 1.4; }
+    .ayuda { display: block; margin: 4px 0; color: #606a64; font-size: 12px; }
+    .estado { min-height: 1.3em; margin: 8px 0; color: #1f5c46; }
+    .estado.error { color: #a12622; }
+    .aceptada { color: #1f7a4d; }
+    .rechazada { color: #b3261e; }
+    .local-tag { color: #6b5b28; font-size: 12px; }
+    .catalogo-scroll thead th { position: sticky; top: 0; }
+    .cliente-campos { display: grid; grid-template-columns: 1fr 2fr; gap: 8px; margin: 8px 0; }
+    .cliente-campos input { width: 100%; }
+    .tabla-total { margin-top: 7px; text-align: right; font-size: 24px; font-weight: 750; }
+    .archivo-controles { margin: 8px 0; }
+    .vacio { padding: 12px 4px; color: #68716b; text-align: center; }
+    .pie { margin: 10px 0; color: #606a64; font-size: 12px; }
+    #producto-precio { width: 170px; }
+    #producto-tipo-precio { flex: 1 1 160px; }
+    #producto-unidad { flex: 0 1 110px; }
+    #venta-producto { flex: 2 1 180px; }
+    #venta-cantidad { flex: 0 1 80px; }
+    #unidad { flex: 0 1 105px; }
+    #venta-agregar-producto { flex: 0 0 auto; }
+    .carrito-tabla { min-width: 490px; }
+    .producto-tabla { min-width: 480px; }
+    .ventas-tabla { min-width: 400px; }
+    .precio-control { display: flex; align-items: center; gap: 3px; }
+    .precio-control input { width: 70px; }
+    .precio-control button { min-width: 30px; min-height: 34px; padding: 3px; }
+    @media (max-width: 1100px) {
+      .paneles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      section:last-child { grid-column: 1 / -1; }
+    }
+    @media (max-width: 720px) {
+      main { padding: 9px; }
+      .paneles { grid-template-columns: minmax(0, 1fr); }
+      section, section:last-child { grid-column: auto; min-height: 0; padding: 13px; }
+      .cliente-campos { grid-template-columns: 1fr; }
+      header { padding: 8px 12px; }
+      #modo { font-size: 11px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <strong>MI TIENDA</strong>
+    <span id="modo">MODO LOCAL · SIN ENVÍO A SUNAT</span>
+  </header>
+  <main>
+    <div class="paneles">
+      <section aria-labelledby="titulo-producto">
+        <h2 id="titulo-producto">Registrar producto</h2>
+        <form id="producto-form">
+          <div class="fila">
+            <input id="producto-nombre" class="expandir" placeholder="Nombre del producto" maxlength="120" required>
+            <input id="producto-precio" type="number" min="0.01" max="100000" step="0.01" placeholder="Precio base sin IGV" required>
+            <select id="producto-tipo-precio" aria-label="Tipo de precio">
+              <option value="sin_igv">Precio sin IGV</option>
+              <option value="con_igv">Precio con IGV</option>
+            </select>
+            <select id="producto-unidad" aria-label="Unidad">
+              <option value="unitario">Unitario</option>
+              <option value="paquete">Paquete</option>
+              <option value="kilogramo">Kilogramo</option>
+            </select>
+          </div>
+          <small id="ayuda-tipo-precio" class="ayuda">Ingresa el precio base sin IGV. El sistema calcula el 18% y muestra el precio final.</small>
+          <small id="preview-producto" class="ayuda">Base: S/ 0.00 · IGV: S/ 0.00 · Precio final: S/ 0.00</small>
+          <div class="fila">
+            <button id="guardar-producto" class="primary" type="submit">Guardar producto</button>
+            <button id="cancelar-producto" type="button" hidden>Cancelar</button>
+          </div>
+        </form>
+        <p id="producto-estado" class="estado" role="status" aria-live="polite"></p>
+        <div class="catalogo-scroll">
+          <table class="producto-tabla">
+            <thead><tr><th>Producto</th><th>Base sin IGV</th><th>IGV 18%</th><th>Precio final</th><th>Unidad</th><th></th></tr></thead>
+            <tbody id="lista-productos"></tbody>
+          </table>
+          <p id="productos-vacios" class="vacio" hidden>No hay productos en el catálogo.</p>
+        </div>
+      </section>
+
+      <section aria-labelledby="titulo-venta">
+        <h2 id="titulo-venta">Nueva venta</h2>
+        <div class="fila">
+          <input id="prod" list="lista-productos-venta" placeholder="Buscar producto..." autocomplete="off" aria-label="Buscar producto">
+          <datalist id="lista-productos-venta"></datalist>
+          <input id="cant" type="number" min="1" max="10000" step="1" value="1" aria-label="Cantidad">
+          <select id="unidad" aria-label="Unidad de medida">
+            <option value="unitario">Unitario</option>
+            <option value="kilogramo">Kilogramo</option>
+            <option value="paquete">Paquete</option>
+          </select>
+          <button id="add" class="primary" type="button">Agregar</button>
+        </div>
+        <small class="ayuda">La cantidad se ingresa en unidades enteras. Los precios del carrito avanzan de S/ 1.00 en S/ 1.00; puedes escribir céntimos.</small>
+        <div class="tabla-scroll">
+          <table class="carrito-tabla">
+            <thead><tr><th>Producto</th><th>Cant.</th><th>Unidad</th><th>Base sin IGV</th><th class="n">Total c/IGV</th><th></th></tr></thead>
+            <tbody id="carrito"></tbody>
+          </table>
+          <p id="carrito-vacio" class="vacio">Agrega productos para completar la venta.</p>
+        </div>
+        <div class="desglose">
+          <div><span>Base imponible</span><strong id="base-total">S/ 0.00</strong></div>
+          <div><span>IGV (18%)</span><strong id="igv-total">S/ 0.00</strong></div>
+          <div class="gran-total"><span>Total a pagar</span><strong id="total">S/ 0.00</strong></div>
+        </div>
+        <div id="aviso" class="aviso" hidden>Esta venta supera S/ 700. Debes registrar DNI y nombre del cliente.</div>
+        <div class="cliente-campos">
+          <input id="dni" inputmode="numeric" maxlength="8" placeholder="DNI (opcional)" aria-label="DNI del cliente">
+          <input id="cliente" maxlength="120" placeholder="Nombre del cliente" aria-label="Nombre del cliente">
+        </div>
+        <div class="fila">
+          <button id="guardar" class="primary" type="button">Registrar venta</button>
+          <button id="limpiar" type="button">Limpiar</button>
+        </div>
+        <p id="venta-estado" class="estado" role="status" aria-live="polite"></p>
+      </section>
+
+      <section aria-labelledby="titulo-ventas">
+        <h2 id="titulo-ventas">Ventas del día</h2>
+        <div class="fila"><input type="date" id="fecha" aria-label="Fecha de ventas"></div>
+        <p class="nota-local">Modo local: las ventas se guardan en este navegador. No se envían a SUNAT ni son comprobantes oficiales.</p>
+        <div class="fila archivo-controles">
+          <button id="exportar" type="button">Exportar respaldo</button>
+          <button id="importar" type="button">Importar respaldo</button>
+          <input id="archivo-respaldo" type="file" accept=".json,application/json" hidden>
+        </div>
+        <small class="ayuda">El respaldo incluye catálogo y ventas. Importar reemplaza los datos locales actuales.</small>
+        <div class="fila">
+          <label><input id="ver-archivadas" type="checkbox"> Mostrar ventas archivadas</label>
+          <button id="archivar">Archivar seleccionadas</button>
+          <button id="restaurar" hidden>Restaurar seleccionadas</button>
+        </div>
+        <p id="ventas-estado" class="estado" role="status" aria-live="polite"></p>
+        <div class="tabla-scroll">
+          <table class="ventas-tabla">
+            <thead><tr><th>Nota</th><th>Detalle</th><th class="n">Total</th></tr></thead>
+            <tbody id="dia"></tbody>
+          </table>
+          <p id="ventas-vacias" class="vacio" hidden>No hay ventas para esta fecha.</p>
+        </div>
+        <div class="tabla-total" id="totaldia">Total del día: S/ 0.00</div>
+      </section>
+    </div>
+  </main>
+  <script>
+    const PRODUCTOS_KEY = "tienda-el-chino-productos-v1";
+    const VENTAS_KEY = "tienda-el-chino-ventas-v1";
+    const $ = (id) => document.getElementById(id);
+    const moneda = (valor) => "S/ " + valor.toFixed(2);
+    const r2 = (valor) => Math.round((valor + Number.EPSILON) * 100) / 100;
+    const nombresUnidad = { unitario: "Unitario", kilogramo: "Kilogramo", paquete: "Paquete" };
+    let productos = [];
+    let ventas = [];
+    let carrito = [];
+    let editandoProducto = null;
+
+    function leerLista(clave) {
+      const texto = localStorage.getItem(clave);
+      if (texto === null) return null;
+      const datos = JSON.parse(texto);
+      if (!Array.isArray(datos)) throw new Error("Los datos guardados no tienen un formato válido.");
+      return datos;
+    }
+
+    function guardar(clave, datos) {
+      localStorage.setItem(clave, JSON.stringify(datos));
+    }
+
+    function celda(texto, clase) {
+      const elemento = document.createElement("td");
+      elemento.textContent = texto;
+      if (clase) elemento.className = clase;
+      return elemento;
+    }
+
+    function boton(texto, accion, clase) {
+      const elemento = document.createElement("button");
+      elemento.type = "button";
+      elemento.textContent = texto;
+      if (clase) elemento.className = clase;
+      elemento.addEventListener("click", accion);
+      return elemento;
+    }
+
+    function presentarProducto(entrada) {
+      const nombre = String(entrada.nombre || "").trim();
+      const unidad = Object.prototype.hasOwnProperty.call(nombresUnidad, entrada.unidad) ? entrada.unidad : "unitario";
+      const incluye = typeof entrada.precio_igv_incluido === "boolean" ? entrada.precio_igv_incluido : true;
+      let base;
+      let final;
+      if (entrada.precio_base !== undefined && entrada.precio_final !== undefined) {
+        base = r2(Number(entrada.precio_base));
+        final = r2(Number(entrada.precio_final));
+      } else if (incluye) {
+        final = r2(Number(entrada.precio));
+        base = r2(final / 1.18);
+      } else {
+        base = r2(Number(entrada.precio));
+        final = r2(base * 1.18);
+      }
+      if (!nombre || !Number.isFinite(base) || !Number.isFinite(final) || base <= 0 || final <= 0) {
+        throw new Error("El catálogo contiene un producto inválido.");
+      }
+      return {
+        nombre,
+        precio: incluye ? final : base,
+        precio_base: base,
+        precio_final: final,
+        unidad,
+        precio_igv_incluido: incluye
+      };
+    }
+
+    function presentarVenta(entrada) {
+      const fechaEntrada = String(entrada.fecha || "");
+      const fecha = /^\d{4}-\d{2}-\d{2}/.test(fechaEntrada) ? fechaEntrada.slice(0, 10) : "";
+      const itemsEntrada = Array.isArray(entrada.items)
+        ? entrada.items
+        : [{ nombre: entrada.producto, cantidad: entrada.cantidad, precio: entrada.precio }];
+      if (!fecha || !itemsEntrada.length) throw new Error("El historial contiene una venta inválida.");
+      const items = itemsEntrada.map((item) => {
+        const nombre = String(item.nombre || item.producto || "").trim();
+        const cantidad = Number(item.cantidad);
+        const precio = Number(item.precio);
+        if (!nombre || !Number.isFinite(cantidad) || cantidad <= 0 ||
+            !Number.isFinite(precio) || precio <= 0) {
+          throw new Error("El historial contiene un producto de venta inválido.");
+        }
+        return {
+          nombre,
+          cantidad,
+          precio,
+          unidad: Object.prototype.hasOwnProperty.call(nombresUnidad, item.unidad) ? item.unidad : "unitario",
+          precio_igv_incluido: item.precio_igv_incluido !== false
+        };
+      });
+      return {
+        ...entrada,
+        fecha,
+        hora: String(entrada.hora || ""),
+        dni: String(entrada.dni || ""),
+        cliente: String(entrada.cliente || ""),
+        items,
+        archivado: Boolean(entrada.archivado)
+      };
+    }
+
+    function totalesItem(item) {
+      const importe = r2(item.cantidad * item.precio);
+      if (item.precio_igv_incluido !== false) {
+        const base = r2(importe / 1.18);
+        return { base, igv: r2(importe - base), total: importe };
+      }
+      const igv = r2(importe * 0.18);
+      return { base: importe, igv, total: r2(importe + igv) };
+    }
+
+    function precioBaseUnitario(item) {
+      return item.precio_igv_incluido === false ? r2(item.precio) : r2(item.precio / 1.18);
+    }
+
+    function totalesItems(items) {
+      return items.reduce((total, item) => {
+        const monto = totalesItem(item);
+        total.base += monto.base;
+        total.igv += monto.igv;
+        total.total += monto.total;
+        return total;
+      }, { base: 0, igv: 0, total: 0 });
+    }
+
+    function actualizarPreviewProducto() {
+      const precio = Number($("producto-precio").value) || 0;
+      const incluye = $("producto-tipo-precio").value === "con_igv";
+      const base = incluye ? r2(precio / 1.18) : r2(precio);
+      const igv = incluye ? r2(precio - base) : r2(base * 0.18);
+      const final = incluye ? r2(precio) : r2(base + igv);
+      $("producto-precio").placeholder = incluye ? "Precio con IGV incluido" : "Precio base sin IGV";
+      $("ayuda-tipo-precio").textContent = incluye
+        ? "Ingresa el precio final con IGV incluido."
+        : "Ingresa el precio base sin IGV. El sistema calcula el 18% y muestra el precio final.";
+      $("preview-producto").textContent = "Base: " + moneda(base) + " · IGV: " + moneda(igv) + " · Precio final: " + moneda(final);
+    }
+
+    function pintarProductos() {
+      const cuerpo = $("lista-productos");
+      const opciones = $("lista-productos-venta");
+      cuerpo.replaceChildren();
+      opciones.replaceChildren();
+      $("productos-vacios").hidden = productos.length > 0;
+      productos.forEach((producto, indice) => {
+        const tr = document.createElement("tr");
+        const acciones = document.createElement("td");
+        tr.append(
+          celda(producto.nombre),
+          celda(moneda(producto.precio_base), "n"),
+          celda(moneda(r2(producto.precio_final - producto.precio_base)), "n"),
+          celda(moneda(producto.precio_final), "n"),
+          celda(nombresUnidad[producto.unidad])
+        );
+        acciones.append(
+          boton("Editar", () => iniciarEdicionProducto(indice)),
+          document.createTextNode(" "),
+          boton("Eliminar", () => eliminarProducto(indice))
+        );
+        tr.append(acciones);
+        cuerpo.append(tr);
+
+        const opcion = document.createElement("option");
+        opcion.value = producto.nombre;
+        opcion.label = "Base " + moneda(producto.precio_base) + " · con IGV " + moneda(producto.precio_final);
+        opciones.append(opcion);
+      });
+    }
+
+    function iniciarEdicionProducto(indice) {
+      const producto = productos[indice];
+      if (!producto) return;
+      editandoProducto = indice;
+      $("producto-nombre").value = producto.nombre;
+      $("producto-tipo-precio").value = producto.precio_igv_incluido ? "con_igv" : "sin_igv";
+      $("producto-precio").value = producto.precio_igv_incluido
+        ? producto.precio_final.toFixed(2)
+        : producto.precio_base.toFixed(2);
+      $("producto-unidad").value = producto.unidad;
+      $("titulo-producto").textContent = "Editar producto";
+      $("guardar-producto").textContent = "Guardar cambios";
+      $("cancelar-producto").hidden = false;
+      actualizarPreviewProducto();
+      $("producto-nombre").focus();
+    }
+
+    function cancelarEdicionProducto() {
+      editandoProducto = null;
+      $("producto-form").reset();
+      $("titulo-producto").textContent = "Registrar producto";
+      $("guardar-producto").textContent = "Guardar producto";
+      $("cancelar-producto").hidden = true;
+      $("producto-tipo-precio").value = "sin_igv";
+      $("producto-unidad").value = "unitario";
+      $("producto-estado").textContent = "";
+      actualizarPreviewProducto();
+    }
+
+    function eliminarProducto(indice) {
+      const producto = productos[indice];
+      if (!producto || !confirm("¿Eliminar " + producto.nombre + " del catálogo?")) return;
+      const actualizados = productos.filter((_, i) => i !== indice);
+      try {
+        guardar(PRODUCTOS_KEY, actualizados);
+        productos = actualizados;
+        if (editandoProducto === indice) cancelarEdicionProducto();
+        else if (editandoProducto !== null && editandoProducto > indice) editandoProducto -= 1;
+        pintarProductos();
+        $("producto-estado").textContent = "Producto eliminado del catálogo.";
+      } catch (error) {
+        $("producto-estado").textContent = "No se pudo eliminar el producto: " + error.message;
+        $("producto-estado").className = "estado error";
+      }
+    }
+
+    function agregarProducto() {
+      const valor = $("prod").value.trim();
+      const producto = productos.find((item) => item.nombre.toLocaleLowerCase() === valor.toLocaleLowerCase());
+      const cantidad = Number($("cant").value);
+      if (!producto) return mostrarErrorVenta("Elige un producto del catálogo.");
+      if (!Number.isInteger(cantidad) || cantidad < 1 || cantidad > 10000) {
+        return mostrarErrorVenta("La cantidad debe ser un número entero entre 1 y 10000.");
+      }
+      carrito.push({
+        nombre: producto.nombre,
+        cantidad,
+        precio: producto.precio_igv_incluido ? producto.precio_final : producto.precio_base,
+        precio_igv_incluido: producto.precio_igv_incluido,
+        unidad: $("unidad").value
+      });
+      $("prod").value = "";
+      $("cant").value = "1";
+      pintarCarrito();
+      $("venta-estado").textContent = "Producto agregado a la venta.";
+      $("venta-estado").className = "estado";
+      $("prod").focus();
+    }
+
+    function pintarCarrito() {
+      const cuerpo = $("carrito");
+      cuerpo.replaceChildren();
+      $("carrito-vacio").hidden = carrito.length > 0;
+      carrito.forEach((item, indice) => {
+        const tr = document.createElement("tr");
+        const subtotal = document.createElement("td");
+        subtotal.className = "n";
+        const cantidad = document.createElement("input");
+        cantidad.type = "number";
+        cantidad.min = "1";
+        cantidad.max = "10000";
+        cantidad.step = "1";
+        cantidad.value = String(item.cantidad);
+        cantidad.setAttribute("aria-label", "Cantidad de " + item.nombre);
+        cantidad.addEventListener("input", () => {
+          const valor = Number(cantidad.value);
+          if (!Number.isInteger(valor) || valor < 1 || valor > 10000) return;
+          item.cantidad = valor;
+          actualizarLinea(indice, subtotal);
+        });
+        const unidad = document.createElement("select");
+        unidad.setAttribute("aria-label", "Unidad de " + item.nombre);
+        Object.entries(nombresUnidad).forEach(([valor, texto]) => {
+          const opcion = document.createElement("option");
+          opcion.value = valor;
+          opcion.textContent = texto;
+          unidad.append(opcion);
+        });
+        unidad.value = item.unidad;
+        unidad.addEventListener("change", () => { item.unidad = unidad.value; });
+        const precio = document.createElement("input");
+        precio.type = "number";
+        precio.min = "0.01";
+        precio.max = "100000";
+        precio.step = "any";
+        precio.value = precioBaseUnitario(item).toFixed(2);
+        precio.setAttribute("aria-label", "Precio base sin IGV de " + item.nombre);
+        precio.addEventListener("input", () => {
+          const valor = Number(precio.value);
+          if (!Number.isFinite(valor) || valor <= 0 || valor > 100000) return;
+          item.precio = r2(valor);
+          item.precio_igv_incluido = false;
+          actualizarLinea(indice, subtotal);
+        });
+        const controlPrecio = document.createElement("div");
+        controlPrecio.className = "precio-control";
+        const disminuirPrecio = boton("−", () => ajustarPrecio( -1));
+        disminuirPrecio.setAttribute("aria-label", "Bajar precio S/ 1.00");
+        const aumentarPrecio = boton("+", () => ajustarPrecio(1));
+        aumentarPrecio.setAttribute("aria-label", "Subir precio S/ 1.00");
+        function ajustarPrecio(cambio) {
+          const actual = Number(precio.value) || 0;
+          const siguiente = r2(actual + cambio);
+          if (siguiente < 0.01 || siguiente > 100000) return;
+          precio.value = siguiente.toFixed(2);
+          item.precio = siguiente;
+          item.precio_igv_incluido = false;
+          actualizarLinea(indice, subtotal);
+        }
+        controlPrecio.append(disminuirPrecio, precio, aumentarPrecio);
+        const quitar = boton("✕", () => {
+          carrito.splice(indice, 1);
+          pintarCarrito();
+        });
+        quitar.setAttribute("aria-label", "Quitar " + item.nombre);
+        tr.append(celda(item.nombre), (() => { const td = document.createElement("td"); td.append(cantidad); return td; })(),
+          (() => { const td = document.createElement("td"); td.append(unidad); return td; })(),
+          (() => { const td = document.createElement("td"); td.append(controlPrecio); return td; })(), subtotal,
+          (() => { const td = document.createElement("td"); td.append(quitar); return td; })());
+        cuerpo.append(tr);
+        actualizarLinea(indice, subtotal);
+      });
+      sumarCarrito();
+    }
+
+    function actualizarLinea(indice, celdaSubtotal) {
+      const montos = totalesItem(carrito[indice]);
+      celdaSubtotal.textContent = moneda(montos.total);
+      sumarCarrito();
+    }
+
+    function sumarCarrito() {
+      const montos = totalesItems(carrito);
+      $("base-total").textContent = moneda(r2(montos.base));
+      $("igv-total").textContent = moneda(r2(montos.igv));
+      $("total").textContent = moneda(r2(montos.total));
+      $("aviso").hidden = montos.total <= 700;
+      $("guardar").disabled = carrito.length === 0;
+    }
+
+    function mostrarErrorVenta(mensaje) {
+      $("venta-estado").textContent = mensaje;
+      $("venta-estado").className = "estado error";
+    }
+
+    function limpiarVenta() {
+      carrito = [];
+      $("prod").value = "";
+      $("cant").value = "1";
+      $("unidad").value = "unitario";
+      $("dni").value = "";
+      $("cliente").value = "";
+      $("venta-estado").textContent = "";
+      $("venta-estado").className = "estado";
+      pintarCarrito();
+    }
+
+    function guardarVenta() {
+      if (!carrito.length) return mostrarErrorVenta("Agrega al menos un producto.");
+      const dni = $("dni").value.trim();
+      const cliente = $("cliente").value.trim();
+      if (dni && !/^\d{8}$/.test(dni)) return mostrarErrorVenta("El DNI debe tener 8 dígitos.");
+      const montos = totalesItems(carrito);
+      if (montos.total > 700 && (!dni || !cliente)) {
+        return mostrarErrorVenta("Esta venta supera S/ 700: ingresa DNI y nombre del cliente.");
+      }
+      const now = new Date();
+      const fecha = fechaLocal(now);
+      const venta = {
+        fecha,
+        hora: now.toLocaleTimeString("es-PE", { hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false }),
+        dni,
+        cliente,
+        items: carrito.map((item) => ({ ...item })),
+        archivado: false
+      };
+      const actualizadas = [...ventas, venta];
+      try {
+        guardar(VENTAS_KEY, actualizadas);
+        ventas = actualizadas;
+        if ($("fecha").value === fecha) pintarVentas();
+        limpiarVenta();
+        $("venta-estado").textContent = "Venta registrada localmente; no enviada a SUNAT.";
+      } catch (error) {
+        mostrarErrorVenta("No se pudo guardar la venta: " + error.message);
+      }
+    }
+
+    function fechaLocal(fecha) {
+      const desplazada = new Date(fecha.getTime() - fecha.getTimezoneOffset() * 60000);
+      return desplazada.toISOString().slice(0, 10);
+    }
+
+    function pintarVentas() {
+      const cuerpo = $("dia");
+      cuerpo.replaceChildren();
+      const fecha = $("fecha").value;
+      const archivadas = $("ver-archivadas").checked;
+      const visibles = ventas.map((venta, indice) => ({ venta, indice }))
+        .filter(({ venta }) => venta.fecha.slice(0, 10) === fecha && Boolean(venta.archivado) === archivadas);
+      $("ventas-vacias").hidden = visibles.length > 0;
+      let totalDia = 0;
+      visibles.forEach(({ venta, indice }) => {
+        const montos = totalesItems(venta.items);
+        totalDia += montos.total;
+        const numero = String(venta.numero || indice + 1).padStart(6, "0");
+        const nota = document.createElement("td");
+        const check = document.createElement("input");
+        check.type = "checkbox";
+        check.className = "seleccionar-venta";
+        check.value = String(indice);
+        check.setAttribute("aria-label", "Seleccionar nota NV-" + numero);
+        nota.append(check, document.createTextNode(" NV-" + numero));
+        const detalle = document.createElement("td");
+        detalle.append(document.createTextNode(venta.items.map((item) =>
+          item.cantidad + " " + (item.unidad === "kilogramo" ? "kg" : item.unidad === "paquete" ? "paquete" : "und.") +
+          " × " + item.nombre
+        ).join(", ")));
+        const datosCliente = [venta.cliente, venta.dni ? "DNI " + venta.dni : ""].filter(Boolean).join(" · ");
+        if (datosCliente) {
+          const small = document.createElement("small");
+          small.className = "ayuda";
+          small.textContent = datosCliente;
+          detalle.append(document.createElement("br"), small);
+        }
+        const estado = document.createElement("small");
+        estado.className = "ayuda local-tag";
+        estado.textContent = venta.hora ? "Guardada localmente · " + venta.hora : "Guardada localmente · no enviada a SUNAT";
+        detalle.append(document.createElement("br"), estado);
+        const tr = document.createElement("tr");
+        tr.append(nota, detalle, celda(moneda(r2(montos.total)), "n"));
+        cuerpo.append(tr);
+      });
+      $("totaldia").textContent = "Total del día: " + moneda(r2(totalDia));
+      $("archivar").hidden = archivadas;
+      $("restaurar").hidden = !archivadas;
+    }
+
+    function idsSeleccionados() {
+      return Array.from(document.querySelectorAll(".seleccionar-venta:checked")).map((check) => Number(check.value));
+    }
+
+    function cambiarArchivo(archivado) {
+      const indices = idsSeleccionados();
+      if (!indices.length) {
+        $("ventas-estado").textContent = "Selecciona al menos una venta.";
+        $("ventas-estado").className = "estado error";
+        return;
+      }
+      const siguiente = ventas.map((venta, indice) =>
+        indices.includes(indice) ? { ...venta, archivado } : venta
+      );
+      try {
+        guardar(VENTAS_KEY, siguiente);
+        ventas = siguiente;
+        $("ventas-estado").textContent = archivado ? "Ventas archivadas." : "Ventas restauradas.";
+        $("ventas-estado").className = "estado";
+        pintarVentas();
+      } catch (error) {
+        $("ventas-estado").textContent = "No se pudo actualizar el archivo: " + error.message;
+        $("ventas-estado").className = "estado error";
+      }
+    }
+
+    function exportarRespaldo() {
+      try {
+        const respaldo = {
+          formato: "tienda-el-chino",
+          version: 1,
+          exportado_en: new Date().toISOString(),
+          productos,
+          ventas
+        };
+        const archivo = new Blob([JSON.stringify(respaldo, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(archivo);
+        const enlace = document.createElement("a");
+        enlace.href = url;
+        enlace.download = "respaldo-ventas.json";
+        document.body.append(enlace);
+        enlace.click();
+        enlace.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        $("ventas-estado").textContent = "Respaldo descargado.";
+        $("ventas-estado").className = "estado";
+      } catch (error) {
+        $("ventas-estado").textContent = "No se pudo exportar el respaldo: " + error.message;
+        $("ventas-estado").className = "estado error";
+      }
+    }
+
+    async function importarRespaldo(archivo) {
+      try {
+        const respaldo = JSON.parse(await archivo.text());
+        const respaldoLocal = respaldo && respaldo.formato === "tienda-el-chino" && respaldo.version === 1;
+        const respaldoAnterior = respaldo && respaldo.formato === "ventas-boletas" && respaldo.version === 1;
+        const ventasDelRespaldo = respaldoLocal ? respaldo.ventas : respaldoAnterior ? respaldo.boletas : null;
+        if ((!respaldoLocal && !respaldoAnterior) || !Array.isArray(respaldo.productos) ||
+            !Array.isArray(ventasDelRespaldo)) {
+          throw new Error("El archivo no es un respaldo compatible.");
+        }
+        if (!confirm("Importar reemplazará todos los productos y ventas guardados en este navegador. ¿Continuar?")) return;
+        const nuevosProductos = respaldo.productos.map(presentarProducto);
+        const nuevasVentas = ventasDelRespaldo.map(presentarVenta);
+        const anteriorProductos = localStorage.getItem(PRODUCTOS_KEY);
+        const anteriorVentas = localStorage.getItem(VENTAS_KEY);
+        try {
+          guardar(PRODUCTOS_KEY, nuevosProductos);
+          guardar(VENTAS_KEY, nuevasVentas);
+        } catch (error) {
+          restaurarClave(PRODUCTOS_KEY, anteriorProductos);
+          restaurarClave(VENTAS_KEY, anteriorVentas);
+          throw error;
+        }
+        productos = nuevosProductos;
+        ventas = nuevasVentas;
+        cancelarEdicionProducto();
+        limpiarVenta();
+        pintarProductos();
+        pintarVentas();
+        $("ventas-estado").textContent = "Respaldo importado correctamente.";
+        $("ventas-estado").className = "estado";
+      } catch (error) {
+        $("ventas-estado").textContent = "No se pudo importar el respaldo: " + error.message;
+        $("ventas-estado").className = "estado error";
+      } finally {
+        $("archivo-respaldo").value = "";
+      }
+    }
+
+    function restaurarClave(clave, valor) {
+      if (valor === null) localStorage.removeItem(clave);
+      else localStorage.setItem(clave, valor);
+    }
+
+    $("producto-precio").addEventListener("input", actualizarPreviewProducto);
+    $("producto-tipo-precio").addEventListener("change", actualizarPreviewProducto);
+    $("producto-form").addEventListener("submit", (evento) => {
+      evento.preventDefault();
+      const nombre = $("producto-nombre").value.trim().toUpperCase();
+      const precio = Number($("producto-precio").value);
+      const tipo = $("producto-tipo-precio").value;
+      const unidad = $("producto-unidad").value;
+      const estado = $("producto-estado");
+      estado.className = "estado";
+      if (!nombre || !Number.isFinite(precio) || precio <= 0 || precio > 100000) {
+        estado.textContent = "Ingresa el nombre y un precio válido.";
+        estado.classList.add("error");
+        return;
+      }
+      if (productos.some((producto, indice) => indice !== editandoProducto &&
+          producto.nombre.toLocaleLowerCase() === nombre.toLocaleLowerCase())) {
+        estado.textContent = "Ya existe un producto con ese nombre.";
+        estado.classList.add("error");
+        return;
+      }
+      const incluye = tipo === "con_igv";
+      const base = incluye ? r2(precio / 1.18) : r2(precio);
+      const final = incluye ? r2(precio) : r2(base * 1.18);
+      const producto = { nombre, precio: incluye ? final : base, precio_base: base, precio_final: final,
+        unidad, precio_igv_incluido: incluye };
+      const siguientes = [...productos];
+      const eraEdicion = editandoProducto !== null;
+      if (!eraEdicion) siguientes.push(producto);
+      else siguientes[editandoProducto] = producto;
+      siguientes.sort((a, b) => a.nombre.localeCompare(b.nombre, "es"));
+      try {
+        guardar(PRODUCTOS_KEY, siguientes);
+        productos = siguientes;
+        cancelarEdicionProducto();
+        pintarProductos();
+        estado.textContent = eraEdicion ? "Producto actualizado." : "Producto guardado.";
+      } catch (error) {
+        estado.textContent = "No se pudo guardar el producto: " + error.message;
+        estado.className = "estado error";
+      }
+    });
+
+    $("cancelar-producto").addEventListener("click", cancelarEdicionProducto);
+    $("producto-form").addEventListener("reset", () => {
+      setTimeout(actualizarPreviewProducto, 0);
+    });
+    $("add").addEventListener("click", agregarProducto);
+    $("prod").addEventListener("keydown", (evento) => {
+      if (evento.key === "Enter") { evento.preventDefault(); agregarProducto(); }
+    });
+    $("prod").addEventListener("change", () => {
+      const producto = productos.find((item) =>
+        item.nombre.toLocaleLowerCase() === $("prod").value.trim().toLocaleLowerCase()
+      );
+      if (producto) $("unidad").value = producto.unidad;
+    });
+    $("guardar").addEventListener("click", guardarVenta);
+    $("limpiar").addEventListener("click", limpiarVenta);
+    $("fecha").addEventListener("change", pintarVentas);
+    $("ver-archivadas").addEventListener("change", pintarVentas);
+    $("archivar").addEventListener("click", () => cambiarArchivo(true));
+    $("restaurar").addEventListener("click", () => cambiarArchivo(false));
+    $("exportar").addEventListener("click", exportarRespaldo);
+    $("importar").addEventListener("click", () => $("archivo-respaldo").click());
+    $("archivo-respaldo").addEventListener("change", (evento) => {
+      if (evento.target.files[0]) importarRespaldo(evento.target.files[0]);
+    });
+
+    async function iniciar() {
+      try {
+        const [catalogo, productosGuardados, ventasGuardadas] = await Promise.all([
+          fetch("./productos.json").then((respuesta) => {
+            if (!respuesta.ok) throw new Error("No se pudo cargar el catálogo inicial.");
+            return respuesta.json();
+          }),
+          Promise.resolve().then(() => leerLista(PRODUCTOS_KEY)),
+          Promise.resolve().then(() => leerLista(VENTAS_KEY))
+        ]);
+        if (!Array.isArray(catalogo)) throw new Error("El catálogo inicial no tiene un formato válido.");
+        productos = (productosGuardados === null ? catalogo : productosGuardados).map(presentarProducto);
+        ventas = (ventasGuardadas || []).map(presentarVenta);
+        $("fecha").value = fechaLocal(new Date());
+        pintarProductos();
+        pintarCarrito();
+        pintarVentas();
+        actualizarPreviewProducto();
+      } catch (error) {
+        $("producto-form").hidden = true;
+        $("venta-estado").textContent = "No se pudieron cargar los datos: " + error.message;
+        $("venta-estado").className = "estado error";
+      }
+    }
+
+    iniciar();
+  </script>
+</body>
+</html>
