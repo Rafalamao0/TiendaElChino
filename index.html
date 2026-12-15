@@ -1,0 +1,285 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ventas y boletas</title><style>
+*{box-sizing:border-box}body{font:15px system-ui,sans-serif;margin:0;background:#f4f5f2;color:#1d2420}
+[hidden]{display:none!important}
+header{background:#1f5c46;color:#fff;padding:10px 20px;display:flex;justify-content:space-between;align-items:center}
+#modo{padding:3px 10px;border-radius:12px;background:#f2b632;color:#222;font-weight:700}#modo.produccion{background:#c0392b;color:#fff}
+main{display:grid;grid-template-columns:repeat(auto-fit,minmax(440px,1fr));gap:16px;padding:16px}
+section{background:#fff;border-radius:10px;padding:16px;box-shadow:0 1px 3px #0002;overflow-x:auto}h2{margin:0 0 10px;font-size:17px}
+input,select,button{font:inherit;padding:8px;border:1px solid #bbc3be;border-radius:6px}button{cursor:pointer;background:#fff}
+button.p{background:#1f5c46;color:#fff;border-color:#1f5c46}table{width:100%;border-collapse:collapse;margin:10px 0}
+#enviar:disabled{background:#d9ddda;color:#4e5752;border:2px solid #87918b;font-weight:700;cursor:not-allowed;opacity:1;box-shadow:none}
+#enviar:not(:disabled){background:#087f43;color:#fff;border:2px solid #056333;font-weight:800;box-shadow:0 3px 0 #064b29}
+#enviar:not(:disabled):hover{background:#056b38;transform:translateY(-1px)}
+#enviar:focus-visible{outline:3px solid #f2b632;outline-offset:2px}
+td,th{padding:6px;border-bottom:1px solid #e3e7e4;text-align:left}td input{width:85px}.n{text-align:right}
+.total{font-size:26px;font-weight:700;text-align:right}.desglose{margin:8px 0 12px auto;max-width:280px}.desglose div{display:flex;justify-content:space-between;padding:3px 0}.desglose .gran-total{font-size:21px;font-weight:700;border-top:1px solid #bbb;padding-top:7px}#aviso{background:#fdecc8;border:1px solid #d99a10;padding:10px;border-radius:6px;margin:8px 0}
+.fila{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}.aceptada{color:#1f7a4d}.rechazada{color:#b3261e}.enviada{color:#8a6100}small{color:#666;display:block}
+@media print{body *{visibility:hidden}#ticket,#ticket *{visibility:visible}#ticket{position:absolute;left:0;top:0}}
+#ticket{display:none;font:13px Arial,sans-serif;width:320px;color:#111;background:#fff}@media print{#ticket{display:block}}
+.ticket-header{text-align:center;border-bottom:2px solid #222;padding-bottom:8px;margin-bottom:8px}
+.ticket-header strong{display:block;font-size:18px}.ticket-meta{display:flex;justify-content:space-between;font-size:12px;margin:5px 0}
+.ticket-cliente{border:1px solid #bbb;border-radius:4px;padding:6px;margin:8px 0}.ticket-items{width:100%;border-collapse:collapse}
+.ticket-items th{border-bottom:1px solid #222}.ticket-items th,.ticket-items td{padding:5px 3px;border-bottom:1px solid #ddd}
+.ticket-tax{text-align:right;margin-top:8px}.ticket-total{text-align:right;font-size:18px;font-weight:700;border-top:2px solid #222;padding-top:7px;margin-top:7px}
+.ticket-footer{text-align:center;margin-top:10px;font-size:11px}.producto-tabla td:nth-child(2){text-align:right}
+.catalogo-scroll{max-height:300px;overflow-y:auto;overscroll-behavior:contain}
+.producto-tabla thead th{position:sticky;top:0;background:#fff;z-index:1}
+.login-panel{border:1px solid #bbc3be;border-radius:8px;padding:12px;margin:8px 0;background:#f8faf8}
+.login-panel input{min-width:190px}.login-state{align-self:center}
+@media(max-width:500px){main{grid-template-columns:1fr}}
+</style></head><body>
+<header><strong id="emisor">Ventas</strong><div class="fila"><span id="modo"></span><button id="salir-app" hidden>Cerrar sesión</button></div></header>
+<section id="app-login" hidden style="max-width:440px;margin:40px auto">
+ <h2>Acceso a la tienda</h2><p>Ingresa la contraseña de la tienda para consultar y registrar datos.</p>
+ <div class="fila"><input id="app-password" type="password" autocomplete="current-password" placeholder="Contraseña" style="flex:1">
+ <button class="p" id="app-login-button">Ingresar</button></div>
+</section>
+<main hidden>
+<section><h2 id="titulo-producto">Registrar producto</h2>
+ <div class="fila"><input id="producto-nombre" placeholder="Nombre del producto" style="flex:1" maxlength="120">
+ <input id="producto-precio" type="number" min="0.01" step="0.01" placeholder="Precio base sin IGV" style="width:170px">
+ <select id="producto-tipo-precio" aria-label="Tipo de precio"><option value="sin_igv">Precio sin IGV</option><option value="con_igv">Precio con IGV incluido</option></select>
+ <select id="producto-unidad" aria-label="Unidad"><option value="unitario">Unitario</option><option value="paquete">Paquete</option><option value="kilogramo">Kilogramo</option></select></div>
+ <small id="ayuda-tipo-precio">Ingresa el precio base sin IGV. El sistema calcula el 18% y muestra el precio final.</small>
+ <small id="preview-producto">Base: S/ 0.00 · IGV: S/ 0.00 · Precio final: S/ 0.00</small>
+ <div class="fila"><button class="p" id="guardar-producto">Guardar producto</button><button id="cancelar-producto" hidden>Cancelar</button></div>
+ <div class="catalogo-scroll"><table class="producto-tabla"><thead><tr><th>Producto</th><th>Base sin IGV</th><th>IGV 18%</th><th>Precio final</th><th>Unidad</th><th></th></tr></thead><tbody id="lista-productos"></tbody></table></div>
+</section>
+<section><h2 id="titulo">Nueva venta</h2>
+ <div class="fila"><input id="prod" list="lista" placeholder="Buscar producto..." style="flex:1" autocomplete="off"><datalist id="lista"></datalist>
+ <input id="cant" type="number" min="0.001" step="any" value="1" style="width:80px">
+ <select id="unidad" aria-label="Unidad de medida"><option value="unitario">Unitario</option><option value="kilogramo">Kilogramo</option><option value="paquete">Paquete</option></select>
+ <button class="p" id="add">Agregar</button></div>
+ <table><thead><tr><th>Producto</th><th>Cant.</th><th>Unidad</th><th>Base sin IGV</th><th class="n">Total c/IGV</th><th></th></tr></thead><tbody id="carrito"></tbody></table>
+ <div class="desglose"><div><span>Base imponible</span><strong id="base-total">S/ 0.00</strong></div><div><span>IGV (18%)</span><strong id="igv-total">S/ 0.00</strong></div><div class="gran-total"><span>Total a pagar</span><strong id="total">S/ 0.00</strong></div></div>
+ <div id="aviso" hidden>⚠ Esta venta supera S/ 700. Debes registrar DNI y nombre del cliente.</div>
+ <div class="fila"><input id="dni" placeholder="DNI (opcional)" maxlength="8" inputmode="numeric"><input id="cliente" placeholder="Nombre del cliente" style="flex:1"></div>
+ <div class="fila"><button class="p" id="guardar">Registrar venta</button><button id="limpiar">Limpiar</button></div>
+</section>
+<section><h2>Ventas del día</h2>
+ <div class="fila"><input type="date" id="fecha"><button id="consultar">Consultar estado en SUNAT</button></div>
+ <p id="local-mode-note" hidden>Modo local: las ventas se guardan en esta computadora y se imprimen como notas internas; no se envían a SUNAT.</p>
+ <div class="fila"><button id="exportar">Exportar respaldo</button><button id="importar">Importar respaldo</button>
+ <input id="archivo-respaldo" type="file" accept=".json,application/json" hidden></div>
+ <small>Incluye productos, ventas y estados, no credenciales ni archivos SUNAT. Guárdalo fuera de la app; importar reemplaza todos los datos actuales.</small>
+ <div class="fila"><label><input id="ver-archivadas" type="checkbox"> Mostrar boletas archivadas</label>
+ <button id="archivar">Archivar seleccionadas</button><button id="restaurar" hidden>Restaurar seleccionadas</button></div>
+ <table><thead><tr><th id="doc-th">Documento</th><th>Detalle</th><th class="n">Total</th><th></th></tr></thead><tbody id="dia"></tbody></table>
+ <div class="total" id="totaldia"></div>
+ <div id="sunat-controls" hidden>
+ <div class="fila"><button id="login-open">Iniciar sesión SOL</button><button id="login-close" hidden>Cerrar sesión SOL</button><small id="login-state" class="login-state">Inicia sesión para habilitar el envío.</small></div>
+ <div id="login-panel" class="login-panel" hidden>
+  <strong>Acceso SOL para envíos</strong>
+  <div class="fila"><input id="sol-usuario" autocomplete="username" placeholder="Usuario SOL"><input id="sol-clave" type="password" autocomplete="current-password" placeholder="Clave SOL"></div>
+  <small>Las credenciales solo se mantienen en memoria hasta cerrar sesión o reiniciar la app. SUNAT las valida al enviar.</small>
+  <div class="fila"><button class="p" id="login-submit">Iniciar sesión</button><button id="login-cancel">Cancelar</button></div>
+ </div>
+ <div class="fila"><button class="p" id="enviar" disabled>Confirmar y subir a SUNAT</button></div>
+ </div>
+</section></main><div id="ticket"></div>
+<script>
+const $=id=>document.getElementById(id), S=n=>"S/ "+n.toFixed(2), r2=n=>Math.round(n*100+1e-7)/100;
+let productos=[],carrito=[],boletas=[],editando=null,editandoProducto=null,info={},autenticado=false,envioSunatHabilitado=false;
+async function api(url,metodo="GET",datos){
+ const r=await fetch(url,{method:metodo,credentials:"same-origin",headers:{"Content-Type":"application/json"},body:metodo==="GET"?undefined:JSON.stringify(datos||{})});
+ const j=await r.json().catch(()=>({error:"Error de la app"}));if(!r.ok)throw Error(j.error);return j}
+function el(tag,texto,attr={}){const e=document.createElement(tag);if(texto!=null)e.textContent=texto;Object.assign(e,attr);return e}
+function esc(texto){const e=document.createElement("span");e.textContent=texto==null?"":String(texto);return e.innerHTML}
+function fila(...celdas){const tr=el("tr");celdas.forEach(c=>{const td=el("td");td.append(...[].concat(c));tr.append(td)});return tr}
+function calcularItem(i){
+ const importe=r2(i.cantidad*i.precio);
+ if(i.precio_igv_incluido!==false){const base=r2(importe/1.18);return {base,igv:r2(importe-base),total:importe}}
+ const igv=r2(importe*0.18);return {base:importe,igv,total:r2(importe+igv)}
+}
+function precioBaseUnitario(i){return i.precio_igv_incluido===false?r2(i.precio):r2(i.precio/1.18)}
+function sumar(){
+ const t=carrito.reduce((a,i)=>{const v=calcularItem(i);a.base+=v.base;a.igv+=v.igv;a.total+=v.total;return a},{base:0,igv:0,total:0});
+ $("base-total").textContent=S(r2(t.base));$("igv-total").textContent=S(r2(t.igv));$("total").textContent=S(r2(t.total));$("aviso").hidden=t.total<=700
+}
+function pintar(){$("carrito").replaceChildren(...carrito.map((i,k)=>{
+  const sub=el("span",S(calcularItem(i).total));
+  const campo=el("input",null,{type:"number",step:"any",min:0,value:precioBaseUnitario(i),oninput(){
+   i.precio=+this.value;i.precio_igv_incluido=false;sub.textContent=S(calcularItem(i).total);sumar()
+  }});
+  const unidad=el("select",null,{value:i.unidad||"unitario"});
+  ["unitario","kilogramo","paquete"].forEach(u=>unidad.append(el("option",u[0].toUpperCase()+u.slice(1),{value:u})));
+  unidad.value=i.unidad||"unitario";
+  unidad.onchange=()=>{i.unidad=unidad.value};
+  const cantidad=el("input",null,{type:"number",step:"any",min:0.001,value:i.cantidad,oninput(){i.cantidad=+this.value;sub.textContent=S(calcularItem(i).total);sumar()}});
+  return fila(i.nombre,cantidad,unidad,campo,sub,el("button","✕",{onclick(){carrito.splice(k,1);pintar()}}))}));
+ sumar();$("titulo").textContent=editando?"Editando "+editando.serie+"-"+editando.numero:"Nueva venta";
+ $("guardar").textContent=editando?"Guardar cambios":"Registrar venta"}
+function agregar(){const p=productos.find(p=>p.nombre===$("prod").value.trim().toUpperCase()),c=+$("cant").value;
+ if(!p)return alert("Elige un producto de la lista.");if(!(c>0))return alert("Cantidad inválida.");
+ const unidad=p.unidad||$("unidad").value;
+ const ya=carrito.find(i=>i.nombre===p.nombre&&i.unidad===unidad);
+ if(ya)ya.cantidad=+(ya.cantidad+c).toFixed(3);
+ else carrito.push({nombre:p.nombre,precio:p.precio_igv_incluido?p.precio:p.precio_base,
+  precio_igv_incluido:!!p.precio_igv_incluido,cantidad:c,unidad});
+ $("prod").value="";$("cant").value=1;$("prod").focus();pintar()}
+function limpiar(){carrito=[];editando=null;$("dni").value=$("cliente").value="";pintar()}
+const abierta=b=>b.estado==="pendiente"||b.estado==="rechazada";
+async function cargar(){boletas=await api("/api/boletas?fecha="+$("fecha").value+"&archivadas="+($("ver-archivadas").checked?"1":"0"));
+ $("dia").replaceChildren(...boletas.map(b=>{
+  const estado=envioSunatHabilitado?b.estado+(b.mensaje?" · "+b.mensaje:""):"Guardada localmente · no enviada a SUNAT";
+  const det=[el("span",b.items.map(i=>i.cantidad+" "+(i.unidad||"unitario")+" × "+i.nombre).join(", ")),el("small",estado,{className:b.estado})];
+  const bot=[el("button","🖨",{title:"Imprimir",onclick:()=>imprimir(b)})];
+  if(b.archivado)bot.push(el("button","Restaurar",{onclick:()=>cambiarArchivo(false,[b.id])}));
+  if(abierta(b)&&!b.archivado)bot.push(el("button","Editar",{onclick(){editando=b;carrito=b.items.map(i=>({...i}));$("dni").value=b.dni;$("cliente").value=b.cliente;pintar()}}),
+   el("button","✕",{title:"Eliminar",async onclick(){if(confirm("¿Eliminar "+b.serie+"-"+b.numero+"? Hazlo solo si la venta no ocurrió o se registró por error."))
+     {await api("/api/boletas/"+b.id,"DELETE").catch(e=>alert(e.message));if(editando?.id===b.id)limpiar();cargar()}}}));
+  const numero=el("span",b.serie+"-"+b.numero);
+  if(b.envio!==null&&b.envio!==undefined){const check=el("input",null,{type:"checkbox",className:"seleccionar-boleta",value:b.id});numero.prepend(check)}
+  return fila(numero,det,S(b.total),bot)}));
+ $("totaldia").textContent="Total del día: "+S(boletas.reduce((s,b)=>s+b.total,0));
+ const hayPendientes=boletas.some(b=>abierta(b)&&!b.archivado&&b.autorizada_sunat);
+ $("enviar").disabled=!autenticado||!hayPendientes;
+ $("enviar").textContent=!autenticado?"🔒 Inicia sesión para habilitar el envío":hayPendientes?"✓ Confirmar y subir a SUNAT":"No hay boletas pendientes";
+ $("archivar").hidden=$("ver-archivadas").checked;
+ $("restaurar").hidden=!$("ver-archivadas").checked;
+}
+async function cambiarArchivo(archivado,ids){
+ if(!ids.length)return alert("Selecciona al menos una boleta enviada.");
+ const accion=archivado?"archivar":"restaurar";
+ if(!confirm(`¿${accion==="archivar"?"Archivar":"Restaurar"} ${ids.length} boleta(s)? No se borrarán los registros ni los archivos locales, y esto no cambia su estado en SUNAT.`))return;
+ await ocupado(archivado?$("archivar"):$("restaurar"),()=>api("/api/boletas/archivar","POST",{fecha:$("fecha").value,ids,archivado}));
+}
+function idsSeleccionados(){return Array.from($("dia").querySelectorAll(".seleccionar-boleta:checked")).map(i=>Number(i.value))}
+function imprimir(b){
+ const cliente=b.cliente?b.cliente+(b.dni?" - DNI "+b.dni:""):"Cliente general";
+ const tituloDocumento=envioSunatHabilitado?"BOLETA":"NOTA DE VENTA INTERNA";
+ const filas=b.items.map(i=>{
+  const unidad=i.unidad==="kilogramo"?"kg":i.unidad==="paquete"?"paquete":"und.";
+  const montos=calcularItem(i);
+  return `<tr><td>${i.cantidad} ${unidad}<br><small>${esc(i.nombre)}</small></td><td class="n">${S(precioBaseUnitario(i))}</td><td class="n">${S(montos.total)}</td></tr>`;
+ }).join("");
+ const montos=calcularTotalesBoleta(b.items);
+ $("ticket").innerHTML=`<div class="ticket-header"><strong>${esc(info.emisor.razon_social)}</strong>${envioSunatHabilitado?`<div>RUC ${esc(info.emisor.ruc)}</div>`:""}<div>${tituloDocumento} ${esc(b.serie)}-${b.numero}</div></div>
+ <div class="ticket-meta"><span>${esc(b.fecha)}</span><span>${esc(b.hora)}</span></div>
+ <div class="ticket-cliente"><strong>Cliente:</strong> ${esc(cliente)}</div>
+ <table class="ticket-items"><thead><tr><th>Descripción</th><th class="n">Base/und.</th><th class="n">Total c/IGV</th></tr></thead><tbody>${filas}</tbody></table>
+ <div class="ticket-tax"><div>Base imponible: <strong>${S(montos.base)}</strong></div><div>IGV (18%): <strong>${S(montos.igv)}</strong></div></div>
+ <div class="ticket-total">TOTAL A PAGAR: ${S(montos.total)}</div>
+ <div class="ticket-footer">${envioSunatHabilitado?"*** DOCUMENTO PENDIENTE DE VALIDACIÓN SUNAT ***":"DOCUMENTO INTERNO; NO ES COMPROBANTE AUTORIZADO POR SUNAT"}<br>Precios incluyen IGV (18%)</div>`;
+ print();
+}
+function calcularTotalesBoleta(items){return items.reduce((a,i)=>{const v=calcularItem(i);a.base+=v.base;a.igv+=v.igv;a.total+=v.total;return a},{base:0,igv:0,total:0})}
+async function ocupado(btn,f){btn.disabled=true;try{await f()}catch(e){alert(e.message)}btn.disabled=false;await cargar()}
+$("add").onclick=agregar;$("prod").onkeydown=$("cant").onkeydown=e=>{if(e.key==="Enter")agregar()};
+$("limpiar").onclick=limpiar;$("fecha").onchange=cargar;
+$("ver-archivadas").onchange=cargar;
+$("archivar").onclick=()=>cambiarArchivo(true,idsSeleccionados());
+$("restaurar").onclick=()=>cambiarArchivo(false,idsSeleccionados());
+$("login-open").onclick=()=>{$("login-panel").hidden=false;$("sol-usuario").focus()};
+$("login-cancel").onclick=()=>{$("login-panel").hidden=true;$("sol-clave").value=""};
+$("login-submit").onclick=async()=>{
+ const boton=$("login-submit");boton.disabled=true;
+ try{
+  await api("/api/login","POST",{usuario_sol:$("sol-usuario").value,clave_sol:$("sol-clave").value});
+  autenticado=true;$("login-panel").hidden=true;$("sol-clave").value="";
+  $("login-open").hidden=true;$("login-close").hidden=false;
+  $("login-state").textContent="Credenciales en memoria; SUNAT las valida al enviar.";
+  await cargar();
+ }catch(e){alert(e.message)}
+ finally{boton.disabled=false}
+};
+$("login-close").onclick=async()=>{
+ try{
+  await api("/api/logout","POST");autenticado=false;
+  $("login-open").hidden=false;$("login-close").hidden=true;
+  $("login-state").textContent="Sesión cerrada. Inicia sesión para habilitar el envío.";
+  await cargar();
+ }catch(e){alert(e.message)}
+};
+$("guardar").onclick=()=>ocupado($("guardar"),async()=>{const d={items:carrito,dni:$("dni").value,cliente:$("cliente").value};
+ await api(editando?"/api/boletas/"+editando.id:"/api/boletas",editando?"PUT":"POST",d);limpiar()});
+$("enviar").onclick=()=>{const p=boletas.filter(b=>abierta(b)&&!b.archivado&&b.autorizada_sunat);
+ if(editando)return alert("Guarda o limpia la boleta que estás editando.");
+ if(!confirm(`Modo ${info.modo.toUpperCase()}\nSubir ${p.length} boletas del ${$("fecha").value} por ${S(p.reduce((s,b)=>s+b.total,0))}.\n¿Revisaste que son correctas?`))return;
+ ocupado($("enviar"),()=>api("/api/enviar","POST",{fecha:$("fecha").value,ids:p.map(b=>b.id)}))};
+$("consultar").onclick=()=>ocupado($("consultar"),()=>api("/api/consultar","POST"));
+async function exportarRespaldo(){
+ try{
+  const respuesta=await fetch("/api/respaldo",{credentials:"same-origin"});
+  if(!respuesta.ok){const errorJson=await respuesta.json().catch(()=>({error:"No se pudo exportar el respaldo."}));throw Error(errorJson.error)}
+  const archivo=await respuesta.blob(),url=URL.createObjectURL(archivo),enlace=el("a",null,{href:url,download:"respaldo-ventas.json"});
+  document.body.append(enlace);enlace.click();enlace.remove();URL.revokeObjectURL(url);
+ }catch(e){alert(e.message)}
+}
+$("exportar").onclick=exportarRespaldo;
+$("importar").onclick=()=>$("archivo-respaldo").click();
+$("archivo-respaldo").onchange=async()=>{
+ const archivo=$("archivo-respaldo").files[0];if(!archivo)return;
+ try{
+  const respaldo=JSON.parse(await archivo.text());
+  const cantidadProductos=Array.isArray(respaldo.productos)?respaldo.productos.length:0;
+  const cantidadVentas=Array.isArray(respaldo.boletas)?respaldo.boletas.length:0;
+  if(!confirm(`Se reemplazarán todos los datos actuales con ${cantidadProductos} productos y ${cantidadVentas} ventas del respaldo.\n\nExporta primero los datos actuales si quieres conservarlos. ¿Continuar?`))return;
+  const resultado=await api("/api/respaldo","POST",respaldo);
+  limpiar();cancelarProducto();await cargarCatalogo();await cargar();
+  alert(`Respaldo restaurado: ${resultado.productos} productos y ${resultado.ventas} ventas.`);
+ }catch(e){alert(e.message)}
+ finally{$("archivo-respaldo").value=""}
+};
+$("app-login-button").onclick=async()=>{
+ const boton=$("app-login-button");boton.disabled=true;
+ try{await api("/api/app-login","POST",{password:$("app-password").value});$("app-password").value="";await iniciar()}
+ catch(e){alert(e.message)}
+ finally{boton.disabled=false}
+};
+$("app-password").onkeydown=e=>{if(e.key==="Enter")$("app-login-button").click()};
+$("salir-app").onclick=async()=>{
+ try{await api("/api/app-logout","POST");$("main").hidden=true;$("app-login").hidden=false;$("salir-app").hidden=true;$("app-password").focus()}
+ catch(e){alert(e.message)}
+};
+function nombreUnidad(unidad){return unidad==="kilogramo"?"Kilogramo":unidad==="paquete"?"Paquete":"Unitario"}
+function actualizarPreviewProducto(){
+ const precio=+$("producto-precio").value||0;
+ const incluido=$("producto-tipo-precio").value==="con_igv";
+ const base=incluido?r2(precio/1.18):precio;
+ const igv=incluido?r2(precio-base):r2(base*0.18);
+ const final=incluido?precio:r2(base+igv);
+ $("producto-precio").placeholder=incluido?"Precio final con IGV":"Precio base sin IGV";
+ $("ayuda-tipo-precio").textContent=incluido
+  ?"Ingresa el precio final; se calculará y guardará también la base imponible."
+  :"Ingresa el precio base; se calculará y guardará el total con IGV.";
+ $("preview-producto").textContent="Base: "+S(base)+" · IGV: "+S(igv)+" · Precio final: "+S(final);
+}
+ $("producto-precio").oninput=actualizarPreviewProducto;
+ $("producto-tipo-precio").onchange=actualizarPreviewProducto;
+function pintarProductos(){
+ $("lista-productos").replaceChildren(...productos.map((p,i)=>{
+  const botones=[el("button","Editar",{onclick(){editandoProducto=i;$("producto-nombre").value=p.nombre;$("producto-tipo-precio").value=p.precio_igv_incluido?"con_igv":"sin_igv";$("producto-precio").value=p.precio_igv_incluido?p.precio_final:p.precio_base;$("producto-unidad").value=p.unidad||"unitario";$("titulo-producto").textContent="Editar producto";$("guardar-producto").textContent="Guardar cambios";$("cancelar-producto").hidden=false;actualizarPreviewProducto()}}),
+   el("button","Eliminar",{onclick:async()=>{if(confirm("¿Eliminar "+p.nombre+" del catálogo?")){await api("/api/productos/"+i,"DELETE").catch(e=>alert(e.message));cancelarProducto();await cargarCatalogo()}}})];
+  return fila(p.nombre,S(p.precio_base),S(r2(p.precio_final-p.precio_base)),S(p.precio_final),nombreUnidad(p.unidad||"unitario"),botones);
+ }));
+}
+function cancelarProducto(){editandoProducto=null;$("producto-nombre").value="";$("producto-precio").value="";$("producto-tipo-precio").value="sin_igv";$("producto-unidad").value="unitario";$("titulo-producto").textContent="Registrar producto";$("guardar-producto").textContent="Guardar producto";$("cancelar-producto").hidden=true;actualizarPreviewProducto()}
+$("cancelar-producto").onclick=cancelarProducto;
+$("guardar-producto").onclick=()=>ocupado($("guardar-producto"),async()=>{
+ const datos={nombre:$("producto-nombre").value,precio:+$("producto-precio").value,tipo_precio:$("producto-tipo-precio").value,unidad:$("producto-unidad").value};
+ await api(editandoProducto===null?"/api/productos":"/api/productos/"+editandoProducto,editandoProducto===null?"POST":"PUT",datos);
+ cancelarProducto();await cargarCatalogo();
+});
+async function cargarCatalogo(){
+ productos=(await api("/api/inicio")).productos;
+ $("lista").replaceChildren(...productos.map(p=>el("option",null,{value:p.nombre,label:"Base "+S(p.precio_base)+" · con IGV "+S(p.precio_final)})));
+ pintarProductos();
+}
+async function iniciar(){
+ try{
+ const acceso=await api("/api/app-auth");
+ if(!acceso.autenticado){$("main").hidden=true;$("app-login").hidden=false;$("app-password").focus();return}
+ $("app-login").hidden=true;$("main").hidden=false;$("salir-app").hidden=!acceso.requiere_login;
+ info=await api("/api/inicio");envioSunatHabilitado=info.envio_sunat_habilitado;autenticado=(await api("/api/auth")).autenticado;
+ $("sunat-controls").hidden=!envioSunatHabilitado;$("local-mode-note").hidden=envioSunatHabilitado;
+ $("consultar").hidden=!envioSunatHabilitado;$("doc-th").textContent=envioSunatHabilitado?"Boleta":"Nota";
+ productos=info.productos;productos.forEach(p=>$("lista").append(el("option",null,{value:p.nombre,label:"Base "+S(p.precio_base)+" · con IGV "+S(p.precio_final)})));pintarProductos();
+ if(autenticado){$("login-open").hidden=true;$("login-close").hidden=false;$("login-state").textContent="Credenciales en memoria; SUNAT las valida al enviar."}
+ $("modo").textContent=envioSunatHabilitado?(info.modo==="beta"?"MODO PRUEBA":"PRODUCCIÓN - REAL"):"MODO LOCAL · SIN ENVÍO A SUNAT";$("modo").className=envioSunatHabilitado?info.modo:"local";$("emisor").textContent=info.emisor.razon_social;
+ $("fecha").value=info.hoy;pintar();cargar();
+ }catch(e){alert(e.message)}
+}
+iniciar();
+</script></body></html>
