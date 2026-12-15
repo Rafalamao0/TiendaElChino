@@ -53,6 +53,19 @@
     td input { width: 78px; min-height: 34px; padding: 5px; }
     td select { min-height: 34px; padding: 4px; }
     .producto-tabla td:nth-child(2), .producto-tabla td:nth-child(3), .producto-tabla td:nth-child(4) { text-align: right; }
+    .acciones-producto { display: flex; gap: 6px; white-space: nowrap; }
+    .icon-button {
+      display: inline-grid;
+      width: 36px;
+      min-width: 36px;
+      min-height: 36px;
+      padding: 7px;
+      place-items: center;
+      background: #fff;
+    }
+    .icon-button svg { display: block; width: 19px; height: 19px; }
+    .icon-button.editar { color: #16803c; border-color: #8bc69c; }
+    .icon-button.eliminar { color: #c62828; border-color: #e8a0a0; }
     .n { text-align: right; white-space: nowrap; }
     .desglose { max-width: 280px; margin: 8px 0 12px auto; }
     .desglose div { display: flex; justify-content: space-between; gap: 12px; padding: 3px 0; }
@@ -245,6 +258,19 @@
       return elemento;
     }
 
+    function botonIcono(etiqueta, accion, tipo) {
+      const elemento = document.createElement("button");
+      elemento.type = "button";
+      elemento.className = "icon-button " + tipo;
+      elemento.title = etiqueta;
+      elemento.setAttribute("aria-label", etiqueta);
+      elemento.innerHTML = tipo === "editar"
+        ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"></path><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z"></path></svg>'
+        : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"></path><path d="M8 6V4h8v2"></path><path d="m19 6-1 14H6L5 6"></path><path d="M10 11v5M14 11v5"></path></svg>';
+      elemento.addEventListener("click", accion);
+      return elemento;
+    }
+
     function presentarProducto(entrada) {
       const nombre = String(entrada.nombre || "").trim();
       const unidad = Object.prototype.hasOwnProperty.call(nombresUnidad, entrada.unidad) ? entrada.unidad : "unitario";
@@ -354,6 +380,8 @@
       productos.forEach((producto, indice) => {
         const tr = document.createElement("tr");
         const acciones = document.createElement("td");
+        const grupoAcciones = document.createElement("div");
+        grupoAcciones.className = "acciones-producto";
         tr.append(
           celda(producto.nombre),
           celda(moneda(producto.precio_base), "n"),
@@ -361,11 +389,11 @@
           celda(moneda(producto.precio_final), "n"),
           celda(nombresUnidad[producto.unidad])
         );
-        acciones.append(
-          boton("Editar", () => iniciarEdicionProducto(indice)),
-          document.createTextNode(" "),
-          boton("Eliminar", () => eliminarProducto(indice))
+        grupoAcciones.append(
+          botonIcono("Editar " + producto.nombre, () => iniciarEdicionProducto(indice), "editar"),
+          botonIcono("Eliminar " + producto.nombre, () => eliminarProducto(indice), "eliminar")
         );
+        acciones.append(grupoAcciones);
         tr.append(acciones);
         cuerpo.append(tr);
 
