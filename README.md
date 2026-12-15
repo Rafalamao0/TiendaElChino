@@ -47,6 +47,6 @@ Para activarlo, en tu PC, en `config.json`:
 - Editar o eliminar solo antes de enviar. Después corresponde baja o nota de crédito.
 - La app calcula IGV 18 %; no sirve para Nuevo RUS ni productos exonerados.
 
-git remote add origin https://github.com/Rafalamao0/UPN_RGY.git
+git remote add origin site
 git branch -M main
 git push -u origin main
