@@ -6,15 +6,15 @@ revisión del día y, cuando el dueño lo habilite, envío del resumen diario de
 > **GitHub Pages no puede ejecutar esta app.** Pages solo sirve páginas estáticas y esta app
 > necesita Python (Flask). Usa GitHub para guardar el código y ejecútala en tu PC o en un servidor.
 
-## Opción A: en tu PC (recomendada para empezar)
+## Opción A: en tu PC
 1. Instala Python 3 (marca "Add Python to PATH").
-2. Abre `INICIAR.bat`. Se abre http://127.0.0.1:5000
+2. Abre `INICIAR.bat`. Se abre (tul local service)
 3. La primera vez se crea `config.json` (no se sube a GitHub). Ahí pones RUC, razón social y serie.
 
 Los datos quedan en la carpeta `datos/` (tampoco se sube a GitHub). Haz copias de seguridad
 con la opción de respaldo de la app.
 
-## Opción B: en un servidor (Render, Railway, Heroku…)
+## Opción B: en un servidor 
 Usa el `Procfile` (`gunicorn app:app`) y PostgreSQL. Variables de entorno **privadas**
 (nunca en el repositorio):
 
@@ -29,7 +29,7 @@ Usa el `Procfile` (`gunicorn app:app`) y PostgreSQL. Variables de entorno **priv
 En modo remoto la app sirve para **registrar ventas**. El envío a SUNAT necesita el certificado
 digital y guardar los XML en disco, y eso solo está preparado para la ejecución en tu PC.
 
-## Envío a SUNAT
+## Envío a SUNAT (solo si tienes certificado)
 Viene **desactivado**: `"envio_sunat_habilitado": false` en `config.ejemplo.json`. Mientras
 esté así, las ventas se guardan como registro interno (serie `NV`) y no se envían nada.
 
@@ -40,10 +40,6 @@ Para activarlo, en tu PC, en `config.json`:
 4. La clave SOL se pide al iniciar sesión en la app; no se guarda en disco.
 5. `"serie"` y `"ultimo_numero"`: coordina la numeración con tu contador.
 
-## Seguridad: qué NO subir a GitHub
-`config.json`, archivos `.pfx`/`.p12`, la carpeta `datos/`, `.env` y los `respaldo-ventas-*.json`
-ya están en `.gitignore`. Si alguna vez subes uno por error, borrarlo no basta (el historial lo
-conserva): cambia la Clave SOL y revoca el certificado.
 
 ## Reglas
 - Registra cada venta real cuando ocurre.
