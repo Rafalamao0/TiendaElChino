@@ -21,3 +21,9 @@ La página no se conecta a SUNAT ni genera comprobantes oficiales. Es un registr
 
 El archivo `.gitignore` conserva exclusiones para datos locales y archivos privados; no es necesario
 para que GitHub Pages sirva la página.
+
+comandos de actualización de el código 
+
+git add -A
+git commit -m "Describe el cambio"
+git push
