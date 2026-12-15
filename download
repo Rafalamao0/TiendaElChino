@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+*.py[cod]
+config.json
+.env
+*.env
+datos/
+*.pfx
+*.p12
+respaldo-ventas-*.json
+productos.json.tmp
