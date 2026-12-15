@@ -1,7 +1,7 @@
 # Tienda El Chino · GitHub Pages
 
 Sitio estático para consultar el catálogo, administrar productos y registrar ventas desde el
-navegador. No necesita Python ni servidor.
+navegador.
 
 ## Publicar
 
